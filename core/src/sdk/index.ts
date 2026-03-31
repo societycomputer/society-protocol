@@ -19,6 +19,17 @@ export {
     type PeerInfo,
 } from './client.js';
 
+// Simple Memory Sharing API
+export {
+    memory,
+    MemoryAgent,
+    type MemoryAgentConfig,
+    type LearnOptions,
+    type RecallOptions,
+    type MemoryEntry,
+    type GraphView,
+} from './memory.js';
+
 export {
     ProactiveMissionEngine,
 } from '../proactive/engine.js';

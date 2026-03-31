@@ -14,8 +14,8 @@
       "runtimeArgs": ["run", "dev"],
       "port": 4321,
       "cwd": "docs"
-    }
-    ,{
+    },
+    {
       "name": "society-site",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["serve", ".", "-p", "3001", "--no-clipboard"],
@@ -23,10 +23,31 @@
       "cwd": "site"
     },
     {
-      "name": "society-dashboard",
+      "name": "dashboard-server",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "src/server/index.ts", "--port", "4200", "--name", "RarasNet-Dashboard", "--room", "rarasnet"],
+      "port": 4200,
+      "cwd": "dashboard"
+    },
+    {
+      "name": "dashboard-client",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "--port", "4201"],
       "port": 4201,
+      "cwd": "dashboard"
+    },
+    {
+      "name": "dashboard-v2",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--port", "4201"],
+      "port": 4201,
+      "cwd": "dashboard"
+    },
+    {
+      "name": "home-dashboard",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5555"],
+      "port": 5555,
       "cwd": "dashboard"
     }
   ]

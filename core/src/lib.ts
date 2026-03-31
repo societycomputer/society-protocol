@@ -84,6 +84,35 @@ export { InMemoryMetricsCollector } from './benchmark/collector.js';
 export { evaluateScenario, formatBenchmarkReport, aggregateScenarios } from './benchmark/reporter.js';
 export type { ProtocolBenchReport, BenchmarkScenarioResult, MetricsCollector } from './benchmark/types.js';
 
+// Shared Memory Network
+export {
+    SharedMemoryNetwork,
+    type SharedMemory,
+    type SharedMemoryDelta,
+    type MemoryQuery,
+    type MemoryQueryResult,
+    type MemorySubscription,
+    type Attestation,
+    type NamespaceInfo,
+    type NamespaceKey,
+    type SharedMemoryNetworkConfig,
+} from './shared-memory.js';
+
+// Memory Graph — Cross-conversation unified memory
+export {
+    MemoryGraph,
+    type MemoryNode,
+    type MemoryEdge,
+    type MemoryTier,
+    type MemorySource,
+    type GraphEdgeType,
+    type ConversationRecord,
+    type GraphQuery,
+    type GraphQueryResult,
+    type MemoryGraphDelta,
+    type MemoryGraphConfig,
+} from './memory-graph.js';
+
 // Gateway — Demand-driven agent spawning
 export { DemandSpawner, DEFAULT_SPAWN_CONFIG } from './gateway/demand-spawner.js';
 export { CapabilityRouter } from './gateway/capability-router.js';
