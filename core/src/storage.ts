@@ -14,7 +14,7 @@ import * as sqliteVec from 'sqlite-vec';
 import type { TaskOutcome } from './reputation.js';
 import type { Artifact } from './swp.js';
 
-const SCHEMA_VERSION = 14;
+const SCHEMA_VERSION = 16;
 
 export interface StorageOptions {
     /** Path to the database file. Defaults to ~/.society/society.db */
@@ -1225,6 +1225,109 @@ export class Storage {
                 );
                 CREATE INDEX IF NOT EXISTS idx_mission_leases_expiry
                     ON mission_leases(expires_at);
+            `);
+        }
+
+        if (fromVersion < 15) {
+            this.db.exec(`
+                -- Shared Memory Network (v15)
+                CREATE TABLE IF NOT EXISTS shared_memories (
+                    id TEXT PRIMARY KEY,
+                    namespace TEXT NOT NULL,
+                    key TEXT NOT NULL,
+                    value TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    content_type TEXT NOT NULL DEFAULT 'text',
+                    author TEXT NOT NULL,
+                    author_name TEXT,
+                    tags_json TEXT NOT NULL DEFAULT '[]',
+                    domain_json TEXT NOT NULL DEFAULT '[]',
+                    confidence REAL NOT NULL DEFAULT 0.8,
+                    privacy TEXT NOT NULL DEFAULT 'public',
+                    source_json TEXT,
+                    attestations_json TEXT NOT NULL DEFAULT '[]',
+                    crdt_json TEXT NOT NULL,
+                    ttl_ms INTEGER NOT NULL DEFAULT 0,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL,
+                    expires_at INTEGER
+                );
+                CREATE INDEX IF NOT EXISTS idx_shared_memories_namespace
+                    ON shared_memories(namespace, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_shared_memories_author
+                    ON shared_memories(author, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_shared_memories_confidence
+                    ON shared_memories(confidence DESC);
+                CREATE INDEX IF NOT EXISTS idx_shared_memories_expires
+                    ON shared_memories(expires_at)
+                    WHERE expires_at IS NOT NULL;
+            `);
+        }
+
+        if (fromVersion < 16) {
+            this.db.exec(`
+                -- Memory Graph: Nodes (v16)
+                CREATE TABLE IF NOT EXISTS memory_graph_nodes (
+                    id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    summary TEXT NOT NULL DEFAULT '',
+                    tier TEXT NOT NULL DEFAULT 'working',
+                    source TEXT NOT NULL DEFAULT 'graph',
+                    source_id TEXT,
+                    conversation_id TEXT,
+                    author TEXT NOT NULL,
+                    author_name TEXT,
+                    tags_json TEXT NOT NULL DEFAULT '[]',
+                    domain_json TEXT NOT NULL DEFAULT '[]',
+                    entities_json TEXT NOT NULL DEFAULT '[]',
+                    confidence REAL NOT NULL DEFAULT 0.8,
+                    access_count INTEGER NOT NULL DEFAULT 0,
+                    consolidation_count INTEGER NOT NULL DEFAULT 0,
+                    crdt_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL,
+                    last_accessed_at INTEGER NOT NULL,
+                    valid_from INTEGER,
+                    valid_to INTEGER
+                );
+                CREATE INDEX IF NOT EXISTS idx_mgn_tier ON memory_graph_nodes(tier, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_mgn_source ON memory_graph_nodes(source, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_mgn_conversation ON memory_graph_nodes(conversation_id) WHERE conversation_id IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS idx_mgn_author ON memory_graph_nodes(author, updated_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_mgn_confidence ON memory_graph_nodes(confidence DESC);
+
+                -- Memory Graph: Edges (v16)
+                CREATE TABLE IF NOT EXISTS memory_graph_edges (
+                    id TEXT PRIMARY KEY,
+                    source_id TEXT NOT NULL,
+                    target_id TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    weight REAL NOT NULL DEFAULT 0.5,
+                    subgraph TEXT NOT NULL DEFAULT 'semantic',
+                    evidence TEXT,
+                    crdt_json TEXT NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_mge_source ON memory_graph_edges(source_id);
+                CREATE INDEX IF NOT EXISTS idx_mge_target ON memory_graph_edges(target_id);
+                CREATE INDEX IF NOT EXISTS idx_mge_type ON memory_graph_edges(type);
+                CREATE INDEX IF NOT EXISTS idx_mge_subgraph ON memory_graph_edges(subgraph);
+
+                -- Memory Graph: Conversations (v16)
+                CREATE TABLE IF NOT EXISTS memory_graph_conversations (
+                    id TEXT PRIMARY KEY,
+                    summary TEXT NOT NULL DEFAULT '',
+                    participants_json TEXT NOT NULL DEFAULT '[]',
+                    node_ids_json TEXT NOT NULL DEFAULT '[]',
+                    started_at INTEGER NOT NULL,
+                    ended_at INTEGER,
+                    parent_conversation_id TEXT,
+                    topics_json TEXT NOT NULL DEFAULT '[]'
+                );
+                CREATE INDEX IF NOT EXISTS idx_mgc_parent ON memory_graph_conversations(parent_conversation_id) WHERE parent_conversation_id IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS idx_mgc_started ON memory_graph_conversations(started_at DESC);
             `);
         }
 
